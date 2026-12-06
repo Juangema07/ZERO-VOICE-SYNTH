@@ -165,8 +165,12 @@ const profiles = {
         currentAudio = null;
         setStatus("Audio listo. Puedes escucharlo de nuevo o descargarlo en WAV.");
       };
-      await currentAudio.play();
-      setStatus("Voz neuronal generada con Piper · " + voiceSelect.selectedOptions[0].text + ". WAV disponible.");
+      try {
+        await currentAudio.play();
+        setStatus("Voz neuronal generada con Piper · " + voiceSelect.selectedOptions[0].text + ". WAV disponible.");
+      } catch (playError) {
+        setStatus("El WAV se generó correctamente, pero el navegador bloqueó la reproducción automática. Puedes descargarlo.");
+      }
     } catch (error) {
       console.error("[ZERO VOICE SYNTH] Piper error:", error);
       setStatus("No se pudo generar el audio neuronal: " + (error?.message || "error desconocido"));
