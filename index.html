@@ -7,7 +7,7 @@
   <meta name="description" content="ZERO VOICE SYNTH — laboratorio de voces sintéticas.">
   <title>ZERO VOICE SYNTH</title>
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
@@ -22,7 +22,7 @@
       <p class="intro">Un pequeño laboratorio para diseñar, ajustar y probar voces. Elige un perfil, escribe una frase y escucha cómo cobra vida.</p>
     </section>
     <section class="workspace">
-      <div class="section-heading"><div><p class="eyebrow">01 / SELECCIÓN</p><h2>Perfiles de voz</h2></div><span class="counter">02 VOCES DE PRUEBA</span></div>
+      <div class="section-heading"><div><p class="eyebrow">01 / SELECCIÓN</p><h2>Perfiles de voz</h2></div><span class="counter">02 PERFILES NEURONALES</span></div>
       <div class="voice-grid">
         <button class="voice-card selected" data-profile="kenji" aria-pressed="true">
           <span class="voice-number">PROFILE 001</span><span class="avatar cyborg">K<span>01</span></span>
@@ -36,8 +36,8 @@
         </button>
       </div>
       <div class="studio">
-        <div class="section-heading"><div><p class="eyebrow">02 / ESTUDIO</p><h2>Configuración de voz</h2></div><span class="live-tag">VOICE ENGINE</span></div>
-        <div class="profile-summary"><div><span class="muted-label">PERFIL ACTIVO</span><strong id="activeName">KENJI-01 / SAMURÁI CIBORG</strong></div><div class="voice-picker"><label for="voiceSelect">VOZ DEL DISPOSITIVO</label><select id="voiceSelect"><option value="">Cargando voces…</option></select></div></div>
+        <div class="section-heading"><div><p class="eyebrow">02 / ESTUDIO</p><h2>Configuración de voz</h2></div><span class="live-tag">KOKORO · IA LOCAL</span></div>
+        <div class="profile-summary"><div><span class="muted-label">PERFIL ACTIVO</span><strong id="activeName">KENJI-01 / SAMURÁI CIBORG</strong></div><div class="voice-picker"><label for="voiceSelect">VOZ NEURONAL · KOKORO</label><select id="voiceSelect"><option value="em_santa">Santa · Español masculino</option><option value="em_alex">Alex · Español masculino</option><option value="ef_dora">Dora · Español femenino</option></select></div></div>
         <label class="field-label" for="speechText">TEXTO PARA INTERPRETAR</label>
         <textarea id="speechText" rows="5" maxlength="1200" placeholder="Escribe aquí lo que quieres que diga tu personaje…">El sistema está activo. Mi voluntad no conoce límites.</textarea>
         <div class="text-meta"><span>PRUEBA DE SÍNTESIS</span><span id="charCount">57 / 1200</span></div>
@@ -47,7 +47,7 @@
           <div class="control"><div class="control-top"><label for="volume">VOLUMEN</label><output id="volumeValue">100%</output></div><input id="volume" type="range" min="0" max="1" step="0.05" value="1"><div class="range-ends"><span>BAJO</span><span>ALTO</span></div></div>
         </div>
         <div class="action-row"><button class="primary-btn" id="speakBtn"><span>▶</span> GENERAR VOZ</button><button class="secondary-btn" id="stopBtn">■ DETENER</button><button class="secondary-btn" id="resetBtn">↺ RESTABLECER</button></div>
-        <p class="notice" id="statusMessage" role="status">Listo para sintetizar. La voz disponible depende de tu navegador y dispositivo.</p>
+        <p class="notice" id="statusMessage" role="status">Listo para sintetizar. Kokoro genera voz neuronal en tu dispositivo. La primera carga descarga el modelo.</p>
       </div>
     </section>
     <section class="future">
