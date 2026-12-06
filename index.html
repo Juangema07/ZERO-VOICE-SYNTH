@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d16">
+  <meta name="description" content="ZERO VOICE SYNTH — laboratorio de voces sintéticas.">
+  <title>ZERO VOICE SYNTH</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="ZERO VOICE SYNTH inicio"><span class="brand-mark">Z</span><span>ZERO <b>VOICE SYNTH</b><small>VOICE LAB / BUILD 01</small></span></a>
+    <span class="status"><i></i> SISTEMA EN LÍNEA</span>
+  </header>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">SINTETIZADOR DE VOZ · EXPERIMENTAL</p>
+      <h1>DALE VOZ A<br><span>TU IMAGINACIÓN.</span></h1>
+      <p class="intro">Un pequeño laboratorio para diseñar, ajustar y probar voces. Elige un perfil, escribe una frase y escucha cómo cobra vida.</p>
+    </section>
+    <section class="workspace">
+      <div class="section-heading"><div><p class="eyebrow">01 / SELECCIÓN</p><h2>Perfiles de voz</h2></div><span class="counter">02 VOCES DE PRUEBA</span></div>
+      <div class="voice-grid">
+        <button class="voice-card selected" data-profile="kenji" aria-pressed="true">
+          <span class="voice-number">PROFILE 001</span><span class="avatar cyborg">K<span>01</span></span>
+          <span class="voice-name">KENJI-01</span><span class="voice-role">SAMURÁI CIBORG</span>
+          <span class="voice-desc">Metálico · Grave · Preciso</span><span class="select-label">● PERFIL SELECCIONADO</span>
+        </button>
+        <button class="voice-card" data-profile="takeda" aria-pressed="false">
+          <span class="voice-number">PROFILE 002</span><span class="avatar warrior">武</span>
+          <span class="voice-name">TAKEDA-01</span><span class="voice-role">GUERRERO JAPONÉS</span>
+          <span class="voice-desc">Natural · Sereno · Firme</span><span class="select-label">○ SELECCIONAR PERFIL</span>
+        </button>
+      </div>
+      <div class="studio">
+        <div class="section-heading"><div><p class="eyebrow">02 / ESTUDIO</p><h2>Configuración de voz</h2></div><span class="live-tag">VOICE ENGINE</span></div>
+        <div class="profile-summary"><div><span class="muted-label">PERFIL ACTIVO</span><strong id="activeName">KENJI-01 / SAMURÁI CIBORG</strong></div><div class="voice-picker"><label for="voiceSelect">VOZ DEL DISPOSITIVO</label><select id="voiceSelect"><option value="">Cargando voces…</option></select></div></div>
+        <label class="field-label" for="speechText">TEXTO PARA INTERPRETAR</label>
+        <textarea id="speechText" rows="5" maxlength="1200" placeholder="Escribe aquí lo que quieres que diga tu personaje…">El sistema está activo. Mi voluntad no conoce límites.</textarea>
+        <div class="text-meta"><span>PRUEBA DE SÍNTESIS</span><span id="charCount">57 / 1200</span></div>
+        <div class="controls">
+          <div class="control"><div class="control-top"><label for="pitch">TONO</label><output id="pitchValue">0</output></div><input id="pitch" type="range" min="0.5" max="1.8" step="0.1" value="0.8"><div class="range-ends"><span>GRAVE</span><span>AGUDO</span></div></div>
+          <div class="control"><div class="control-top"><label for="rate">VELOCIDAD</label><output id="rateValue">0.9×</output></div><input id="rate" type="range" min="0.6" max="1.5" step="0.1" value="0.9"><div class="range-ends"><span>LENTA</span><span>RÁPIDA</span></div></div>
+          <div class="control"><div class="control-top"><label for="volume">VOLUMEN</label><output id="volumeValue">100%</output></div><input id="volume" type="range" min="0" max="1" step="0.05" value="1"><div class="range-ends"><span>BAJO</span><span>ALTO</span></div></div>
+        </div>
+        <div class="action-row"><button class="primary-btn" id="speakBtn"><span>▶</span> GENERAR VOZ</button><button class="secondary-btn" id="stopBtn">■ DETENER</button><button class="secondary-btn" id="resetBtn">↺ RESTABLECER</button></div>
+        <p class="notice" id="statusMessage" role="status">Listo para sintetizar. La voz disponible depende de tu navegador y dispositivo.</p>
+      </div>
+    </section>
+    <section class="future">
+      <p class="eyebrow">03 / PRÓXIMAMENTE</p><h2>El laboratorio apenas comienza.</h2>
+      <div class="future-grid"><article><span>01</span><h3>Procesamiento de audio</h3><p>Explorar eco, reverberación y texturas robóticas con un motor de audio dedicado.</p></article><article><span>02</span><h3>Exportación</h3><p>Preparar la generación y descarga de archivos de audio cuando integremos un motor compatible.</p></article><article><span>03</span><h3>ZERO AI</h3><p>Una futura conexión segura con un asistente para crear y configurar perfiles de voz.</p></article></div>
+    </section>
+  </main>
+  <footer><span>ZERO VOICE SYNTH</span><span>CREADO PARA EXPERIMENTAR · VERSIÓN INICIAL</span></footer>
+</body>
+</html>
