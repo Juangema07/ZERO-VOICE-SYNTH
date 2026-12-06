@@ -2,43 +2,54 @@
 
 Laboratorio web experimental para crear voces sintéticas. Publicable en GitHub Pages.
 
-## Motor de voz actual
+## Motor de voz
 
-La síntesis principal usa **Kokoro-82M** mediante `kokoro-js` y Transformers.js. El modelo se descarga desde Hugging Face la primera vez y genera el audio localmente en el navegador; el texto no se envía a una API de voz. El primer inicio puede requerir una descarga grande y un navegador/dispositivo compatible.
+La síntesis usa **Piper TTS** en el navegador mediante ONNX Runtime Web y WebAssembly. El texto se procesa localmente; no se envía a una API de voz. La primera vez que se usa cada perfil, el navegador descarga su modelo desde Hugging Face y lo conserva en su almacenamiento local cuando es compatible.
 
-Voces en español incluidas:
-- `em_santa` — voz masculina.
-- `em_alex` — voz masculina.
-- `ef_dora` — voz femenina.
+### Perfiles incluidos
 
-El perfil KENJI-01 usa inicialmente `em_santa`; TAKEDA-01 usa `em_alex`. Son perfiles de configuración sobre voces disponibles, no voces originales entrenadas ni imitaciones de personas reales.
+- **KENJI-01:** `es_MX-ald-medium` — español de México.
+- **TAKEDA-01:** `es_ES-davefx-medium` — español de España.
+
+Son perfiles basados en voces preentrenadas de Piper, no voces originales entrenadas para estos personajes ni imitaciones de personas reales. Puedes cambiar la voz desde el selector del estudio.
 
 ## Controles
 
-- Texto editable (hasta 1200 caracteres).
-- Selector de voz neuronal en español.
-- Velocidad de generación, tono de reproducción y volumen.
-- Reproducción y botón para detener.
+- Texto editable de hasta 1200 caracteres.
+- Dos modelos neuronales de español.
+- Ajuste de tono/velocidad durante la reproducción.
+- Control de volumen.
+- Reproducir, detener y descargar WAV.
 
-El control de tono cambia la velocidad de reproducción del audio y, por tanto, también puede cambiar su duración. Los efectos metálicos, eco y reverberación avanzados, además de exportación de audio, quedan para una siguiente fase.
+El ajuste de tono y velocidad modifica la velocidad de reproducción del WAV, por lo que ambos pueden afectar también la duración del audio. No se usa `SpeechSynthesis` del navegador como motor alternativo.
+
+## Primera carga y requisitos
+
+- Se necesita conexión a internet para descargar el motor, los archivos WebAssembly y el modelo de voz.
+- Cada modelo Piper ocupa aproximadamente 60–65 MB; el navegador puede guardarlo en su almacenamiento local para siguientes usos.
+- Usa un navegador moderno con soporte para módulos JavaScript, WebAssembly, Web Audio y almacenamiento del navegador.
+- Publica la página mediante HTTPS (por ejemplo, GitHub Pages).
 
 ## Ejecutar y publicar
 
-Abre `index.html` en un navegador moderno o publica el repositorio con GitHub Pages. Para publicar: **Settings → Pages → Deploy from a branch → main → /(root) → Save**.
+Abre `index.html` en un servidor local o publica el repositorio con GitHub Pages.
+
+Para publicar: **Settings → Pages → Deploy from a branch → main → /(root) → Save**.
 
 ## Recursos y licencias
 
-- Motor JavaScript: [kokoro-js](https://github.com/hexgrad/kokoro) — Apache-2.0.
-- Modelo: [Kokoro-82M ONNX en Hugging Face](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX). Consulta la ficha y los avisos de licencia del modelo antes de redistribuirlo.
-- Catálogo de voces y muestras: [Kokoro VOICES.md](https://github.com/hexgrad/kokoro/blob/main/kokoro.js/README.md).
+- Motor web: [@jtsage/piper-tts-web](https://www.npmjs.com/package/@jtsage/piper-tts-web) — MIT.
+- Modelos de voz: [Piper Voices](https://huggingface.co/rhasspy/piper-voices) — revisa la licencia MIT y las fichas de cada voz.
+- Runtime: [ONNX Runtime Web](https://www.npmjs.com/package/onnxruntime-web).
+- Fonemizador WebAssembly: [piper-wasm](https://www.npmjs.com/package/@diffusionstudio/piper-wasm).
 
-Los modelos se descargan en tiempo de ejecución y no se guardan dentro de este repositorio, para mantenerlo ligero.
+Los modelos no se guardan en este repositorio para mantenerlo ligero; se descargan en tiempo de ejecución.
 
 ## Próximas fases
 
 1. Efectos de audio reales para KENJI-01 (filtro, saturación, distorsión y reverberación).
-2. Exportación WAV/MP3.
-3. Más voces y perfiles configurables.
+2. Más modelos y perfiles de voz.
+3. Exportación por lotes y otros formatos de audio.
 4. Integración futura de ZERO AI mediante un backend seguro.
 
 **Seguridad:** nunca pongas claves privadas de API en `app.js` ni en ningún archivo público de GitHub Pages.
