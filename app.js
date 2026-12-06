@@ -2,8 +2,8 @@ import { KokoroTTS } from "https://esm.sh/kokoro-js@1.2.1";
 
 (() => {
   const profiles = {
-    kenji: { name: "KENJI-01 / SAMURÁI CIBORG", text: "El sistema está activo. Mi voluntad no conoce límites.", pitch: 0.88, rate: 0.92, volume: 1, voice: "em_santa" },
-    takeda: { name: "TAKEDA-01 / GUERRERO JAPONÉS", text: "La verdadera fuerza nace de la calma y la disciplina.", pitch: 1, rate: 0.96, volume: 1, voice: "em_alex" }
+    kenji: { name: "KENJI-01 / SAMURÁI CIBORG", text: "El sistema está activo. Mi voluntad no conoce límites.", pitch: 0.9, rate: 0.9, volume: 1, voice: "em_santa" },
+    takeda: { name: "TAKEDA-01 / GUERRERO JAPONÉS", text: "La verdadera fuerza nace de la calma y la disciplina.", pitch: 1, rate: 1, volume: 1, voice: "em_alex" }
   };
   const $ = (id) => document.getElementById(id);
   let tts = null;
@@ -12,6 +12,7 @@ import { KokoroTTS } from "https://esm.sh/kokoro-js@1.2.1";
   let audioContext = null;
   let currentSource = null;
   let currentGain = null;
+  let latestWavUrl = null;
   const textArea = $("speechText");
   const voiceSelect = $("voiceSelect");
   const status = $("statusMessage");
@@ -29,22 +30,49 @@ import { KokoroTTS } from "https://esm.sh/kokoro-js@1.2.1";
       currentSource = null;
     }
   }
+  function makeWav(samples, sampleRate) {
+    const pcm = new Int16Array(samples.length);
+    for (let i = 0; i < samples.length; i++) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      pcm[i] = s < 0 ? s * 32768 : s * 32767;
+    }
+    const wav = new ArrayBuffer(44 + pcm.length * 2);
+    const view = new DataView(wav);
+    const write = (offset, value) => {
+      for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
+    };
+    write(0, "RIFF");
+    view.setUint32(4, 36 + pcm.length * 2, true);
+    write(8, "WAVE");
+    write(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, Math.round(sampleRate), true);
+    view.setUint32(28, Math.round(sampleRate) * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    write(36, "data");
+    view.setUint32(40, pcm.length * 2, true);
+    for (let i = 0; i < pcm.length; i++) view.setInt16(44 + i * 2, pcm[i], true);
+    return new Blob([wav], { type: "audio/wav" });
+  }
   async function loadEngine() {
     if (tts) return tts;
     if (loading) return loading;
     loading = (async () => {
       $("speakBtn").disabled = true;
-      setStatus("Descargando el motor neuronal Kokoro por primera vez… Puede ocupar bastante espacio; no cierres esta pestaña.");
+      setStatus("Cargando Kokoro IA neuronal. La primera descarga puede tardar; no cierres esta pestaña…");
       try {
         tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", {
           dtype: "q8",
           device: "wasm"
         });
-        setStatus("Motor Kokoro listo. La voz se genera localmente en tu dispositivo.");
+        setStatus("Kokoro está cargado. No se utiliza la voz de Google ni SpeechSynthesis.");
         return tts;
       } catch (error) {
         tts = null;
-        setStatus("No se pudo cargar Kokoro. Comprueba tu conexión y vuelve a intentarlo. Detalle: " + (error?.message || "error de carga"));
+        setStatus("Falló la carga de Kokoro. Revisa la conexión o prueba otro navegador. " + (error?.message || ""));
         throw error;
       } finally {
         loading = null;
@@ -70,7 +98,7 @@ import { KokoroTTS } from "https://esm.sh/kokoro-js@1.2.1";
     voiceSelect.value = p.voice;
     stopAudio();
     updateLabels();
-    setStatus("Perfil " + key.toUpperCase() + " cargado. Pulsa Generar voz para usar el motor neuronal.");
+    setStatus("Perfil " + key.toUpperCase() + " cargado. La voz seleccionada se sintetiza con Kokoro.");
   }
   document.querySelectorAll(".voice-card").forEach(card => card.addEventListener("click", () => applyProfile(card.dataset.profile)));
   ["pitch", "rate", "volume"].forEach(id => $(id).addEventListener("input", updateLabels));
@@ -81,15 +109,30 @@ import { KokoroTTS } from "https://esm.sh/kokoro-js@1.2.1";
     if (!text) return setStatus("Escribe algo primero para poder generar la voz.");
     if (text.length > 1200) return setStatus("El texto supera el límite de 1200 caracteres.");
     stopAudio();
+    $("downloadBtn").disabled = true;
     try {
       const engine = await loadEngine();
-      setStatus("Generando voz neuronal… La primera generación puede tardar un poco.");
+      setStatus("Sintetizando con Kokoro…");
       const result = await engine.generate(text, { voice: voiceSelect.value, speed: Number($("rate").value) });
       const samples = result.audio;
       const sampleRate = result.sampling_rate || 24000;
-      if (!samples || !samples.length) throw new Error("El motor no devolvió audio.");
+      if (!samples || !samples.length) throw new Error("Kokoro no devolvió muestras de audio.");
+      const pitch = Number($("pitch").value);
+      const wavBlob = makeWav(samples, sampleRate * pitch);
+      if (latestWavUrl) URL.revokeObjectURL(latestWavUrl);
+      latestWavUrl = URL.createObjectURL(wavBlob);
+      $("downloadBtn").disabled = false;
+      $("downloadBtn").onclick = () => {
+        const a = document.createElement("a");
+        a.href = latestWavUrl;
+        a.download = "ZERO-" + activeProfile.toUpperCase() + "-" + Date.now() + ".wav";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      };
+
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) throw new Error("Tu navegador no admite reproducción de audio avanzada.");
+      if (!AudioContextClass) throw new Error("Este navegador no admite reproducción de audio.");
       if (!audioContext) audioContext = new AudioContextClass();
       if (audioContext.state === "suspended") await audioContext.resume();
       const buffer = audioContext.createBuffer(1, samples.length, sampleRate);
@@ -97,18 +140,18 @@ import { KokoroTTS } from "https://esm.sh/kokoro-js@1.2.1";
       currentSource = audioContext.createBufferSource();
       currentGain = audioContext.createGain();
       currentSource.buffer = buffer;
-      currentSource.playbackRate.value = Number($("pitch").value);
+      currentSource.playbackRate.value = pitch;
       currentGain.gain.value = Number($("volume").value);
       currentSource.connect(currentGain);
       currentGain.connect(audioContext.destination);
       currentSource.onended = () => {
         currentSource = null;
-        setStatus("Reproducción finalizada. Audio generado con Kokoro.");
+        setStatus("Audio listo. Puedes escucharlo o descargarlo en WAV.");
       };
       currentSource.start();
-      setStatus("Reproduciendo " + activeProfile.toUpperCase() + " · voz " + voiceSelect.selectedOptions[0].text + ".");
+      setStatus("Generado con Kokoro · " + voiceSelect.selectedOptions[0].text + ". Ya puedes descargar el WAV.");
     } catch (error) {
-      setStatus("No se pudo generar el audio: " + (error?.message || "error desconocido") + ". Intenta de nuevo.");
+      setStatus("No se pudo generar el audio neuronal: " + (error?.message || "error desconocido"));
     }
   });
   $("stopBtn").addEventListener("click", () => {
@@ -123,4 +166,5 @@ import { KokoroTTS } from "https://esm.sh/kokoro-js@1.2.1";
     if (currentSource) currentSource.playbackRate.value = Number($("pitch").value);
   });
   updateLabels();
+  console.info("[ZERO VOICE SYNTH] Kokoro neural TTS loaded as the only speech engine.");
 })();
